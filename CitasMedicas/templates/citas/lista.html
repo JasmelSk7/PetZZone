@@ -1,0 +1,65 @@
+{% extends 'citas/base.html' %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Citas Médicas</h2>
+    <a href="{% url 'CitasMedicas:crear' %}" class="btn btn-success">+ Nueva cita</a>
+</div>
+
+<table class="table table-striped table-hover align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>N°</th>
+            <th>Cliente</th>
+            <th>Mascota</th>
+            <th>Veterinario</th>
+            <th>Estado</th>
+            <th>Ingreso</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for cita in citas %}
+        <tr>
+            <td>{{ cita.numero_orden }}</td>
+            <td>{{ cita.cliente.nombre }}</td>
+            <td>{{ cita.mascota.nombre }}</td>
+            <td>{{ cita.veterinario.nombre|default:"-" }}</td>
+            <td>{{ cita.get_estado_display }}</td>
+            <td>{{ cita.fecha_ingreso|date:"d/m/Y" }}</td>
+            <td class="text-end">
+                <a href="{% url 'CitasMedicas:editar' cita.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                <form method="post" action="{% url 'CitasMedicas:eliminar' cita.pk %}" class="d-inline"
+                      onsubmit="return confirm('¿Eliminar la cita {{ cita.numero_orden }}? Esta acción no se puede deshacer.');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7" class="text-center text-muted">No hay citas registradas.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if citas.paginator.num_pages > 1 %}
+<nav>
+    <ul class="pagination justify-content-center">
+        {% if citas.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ citas.previous_page_number }}">« Anterior</a></li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">« Anterior</span></li>
+        {% endif %}
+
+        <li class="page-item active"><span class="page-link">Página {{ citas.number }} de {{ citas.paginator.num_pages }}</span></li>
+
+        {% if citas.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ citas.next_page_number }}">Siguiente »</a></li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">Siguiente »</span></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}
